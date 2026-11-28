@@ -1,0 +1,195 @@
+---
+title: "Exercise10"
+author: "Elyka Surmaco"
+date: "2026-11-27"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Part A — Predict the Output
+
+## Question #1
+a. what is the output of each line? Explain briefly with your own words.
+
+```{r}
+m <- matrix(1:6, nrow = 2)
+
+apply(m, 1, sum)
+apply(m, 2, sum)
+class(lapply(1:3, function(i) i^2))
+sapply(1:3, function(i) i^2)
+sapply(c('a', 'bb', 'ccc'), nchar)
+mapply(function(x, y) x * y, 1:3, 4:6)
+tapply(c(10, 20, 30, 40), c('u', 'v', 'u', 'v'), sum)
+```
+
+a) apply(m, 1, sum)
+Output: 9 12
+Explanation: m is a 2x3 matrix filled by column, and margin 1 sums the values across each row.
+
+b) apply(m, 2, sum)
+Output: 3 7 11
+Explanation: Margin 2 adds the numbers down each column (1+2, 3+4, and 5+6).
+
+c) class(lapply(1:3, function(i) i^2))
+Output: "list"
+Explanation: lapply() always gives back a list no matter what each element produces.
+
+d) sapply(1:3, function(i) i^2)
+Output: 1 4 9
+Explanation: Each value from 1 to 3 is squared, and sapply() simplifies the result into a numeric vector.
+
+e) sapply(c('a', 'bb', 'ccc'), nchar)
+Output: Named integer vector with a = 1, bb = 2, ccc = 3
+Explanation: nchar gets the length of each string, and sapply() keeps the strings as names on the returned vector.
+
+f) mapply(function(x, y) x * y, 1:3, 4:6)
+Output: 4 10 18
+Explanation: mapply() multiplies matching positions from both vectors (1*4, 2*5, and 3*6).
+
+g) tapply(c(10, 20, 30, 40), c('u', 'v', 'u', 'v'), sum)
+Output: Named numeric output with u = 40 and v = 60
+Explanation: Values are grouped by 'u' (10 + 30) and 'v' (20 + 40), then summed per group.
+
+## Question #2:
+b. Use this data for b.1 and b.2
+
+```{r}
+scores <- matrix(c(70, 85, 90,
+                   60, 75, 80,
+                   88, 92, 79),
+                 nrow = 3, byrow = TRUE,
+                 dimnames = list(c('Ana', 'Ben', 'Cara'), c('Math', 'Sci', 'Eng')))
+
+temps <- list(Mon = c(30, 32, 31), Tue = c(29, 33), Wed = c(31, 34, 35, 30))
+```
+
+### b.1 Find (a) each student's average, (b) each subject's highest score, and (c) the name of the best subject for each student. Use apply function.
+
+```{r}
+# (a) Each student's average (row-wise, margin = 1)
+student_avg <- apply(scores, 1, mean)
+student_avg
+
+# (b) Each subject's highest score (column-wise, margin = 2)
+subject_max <- apply(scores, 2, max)
+subject_max
+
+# (c) Name of the best subject for each student
+best_subject <- apply(scores, 1, function(x) names(which.max(x)))
+best_subject
+```
+
+(a) Student averages: Ana = 81.67, Ben = 71.67, Cara = 86.33.
+(b) Highest score per subject: Math = 88, Sci = 92, Eng = 90.
+(c) Best subject per student: Ana = "Eng", Ben = "Eng", Cara = "Sci".
+
+### b.2 For temps, compute the mean, the number of readings, and the range for each day. Use lapply() for one, sapply() for another, and vapply() for a third, and explain why the range result is a matrix.
+
+```{r}
+# Mean temperature per day using lapply()
+temp_mean <- lapply(temps, mean)
+temp_mean
+
+# Number of readings per day using vapply()
+temp_count <- vapply(temps, length, integer(1))
+temp_count
+
+# Range (min and max) per day using sapply()
+temp_range <- sapply(temps, range)
+temp_range
+```
+
+Why the range result is a matrix: range() returns two values (min and max) for each day, and since every day returns two values of the same type, sapply() simplifies them into a 2x3 matrix with min and max as rows and days as columns.
+
+## Question #3:
+a. Two loans have principals 1000 and 2000, rates 5% and 4%, and terms 2 and 3 years. Compute the final amount p * (1 + r)^n for each with mapply(). Then rewrite it so that the rate is a fixed 4.5% using MoreArgs.
+
+```{r}
+principals <- c(1000, 2000)
+rates <- c(0.05, 0.04)
+terms <- c(2, 3)
+
+# Different rates per loan
+final_amounts <- mapply(function(p, r, n) p * (1 + r)^n, principals, rates, terms)
+final_amounts
+
+# Fixed rate of 4.5% (0.045) using MoreArgs
+final_amounts_fixed <- mapply(
+  function(p, n, r) p * (1 + r)^n,
+  principals,
+  terms,
+  MoreArgs = list(r = 0.045)
+)
+final_amounts_fixed
+```
+
+With separate rates (5% and 4%), the final amounts are 1102.50 and 2249.73. With a fixed 4.5% rate passed through MoreArgs, the final amounts are 1092.03 and 2282.33.
+
+## Question #4:
+a. Use iris dataset. (a) Mean Sepal.Length of iris for each species. (b) The number of cars in mtcars for every combination of cyl and am. (c) Mean mpg per cyl, ignoring missing values (add na.rm = TRUE)
+
+```{r}
+# (a) Mean Sepal.Length for each species in iris
+tapply(iris$Sepal.Length, iris$Species, mean)
+
+# (b) Number of cars in mtcars for every combination of cyl and am
+tapply(mtcars$mpg, list(cyl = mtcars$cyl, am = mtcars$am), length)
+
+# (c) Mean mpg per cyl, ignoring missing values
+tapply(mtcars$mpg, mtcars$cyl, mean, na.rm = TRUE)
+```
+
+(a) Mean Sepal.Length: setosa = 5.006, versicolor = 5.936, virginica = 6.588.
+(b) Car counts by cyl and am: 4-cyl (3 automatic, 8 manual), 6-cyl (4 automatic, 3 manual), 8-cyl (12 automatic, 2 manual).
+(c) Mean mpg by cyl: 4-cyl = 26.66, 6-cyl = 19.74, 8-cyl = 15.10.
+
+# Part A — Debugging
+
+## Question #5:
+Each snippet has a mistake. Find it, explain it in one sentence and fix it.
+
+### a.
+sapply(list(a = 1:3, b = 4:6), mean())
+
+Explanation: Calling mean() with parentheses runs it right away with no input instead of passing the mean function itself to sapply().
+
+```{r}
+sapply(list(a = 1:3, b = 4:6), mean)
+```
+
+### b. expected one mean per column of a 3 x 2 matrix, got three numbers apply(matrix(1:6, nrow = 3), 1, mean)
+
+Explanation: Setting the margin to 1 averages across rows instead of columns, so it should be 2 to get column means.
+
+```{r}
+apply(matrix(1:6, nrow = 3), 2, mean)
+```
+
+### c. wanted the class of each column
+```r
+df <- data.frame(n = c(1, 2), s = c('a', 'b'))
+apply(df, 2, class)
+```
+
+Explanation: apply() coerces the data frame into a single character matrix first, which makes every column report as "character".
+
+```{r}
+df <- data.frame(n = c(1, 2), s = c('a', 'b'))
+sapply(df, class)
+```
+
+## Question #6:
+
+### a. Explain in your own words the difference between lapply() and sapply(). When would you choose vapply() instead?
+
+lapply() always returns a list, while sapply() tries to simplify the output into a vector or matrix when possible. Use vapply() when writing functions or scripts that need strict type checking, since it enforces the expected return type and length and stops if they do not match.
+
+### b. A colleague computes group means with lapply(split(x, g), mean). Which function gives the same result in one call, and what does it return?
+
+tapply(x, g, mean) does this in one call and returns a named vector or array (or a list if simplify = FALSE) with one value per group level in g.
